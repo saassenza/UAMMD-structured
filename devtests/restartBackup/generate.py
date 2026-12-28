@@ -25,7 +25,10 @@ sim = {
  "topology": {"structure": {"labels": ["id", "type"], "data": struct},
               "forceField": {"bonds": {"type": ["Bond2", "Harmonic"], "parameters": {}, "labels": ["id_i", "id_j", "K", "r0"], "data": bonds}}},
  "simulationStep": {"traj": {"type": ["WriteStep", "WriteStep"],
-                             "parameters": {"intervalStep": 100, "outputFilePath": "traj", "outputFormat": "lammpstrj", "pbc": False}}}}
+                             "parameters": {"intervalStep": 100, "outputFilePath": "traj", "outputFormat": "lammpstrj", "pbc": False}},
+                    "trajDCD": {"type": ["WriteStep", "WriteStep"],
+                                "parameters": {"intervalStep": 100, "outputFilePath": "traj", "outputFormat": "dcd", "pbc": False}}}}
 if __name__ == "__main__":
-    with open("cases/dimers/simulation.json", "w") as f:
-        json.dump(sim, f, indent=1)
+    for case in ("dimers", "dimers_cut"):
+        with open("cases/" + case + "/simulation.json", "w") as f:
+            json.dump(sim, f, indent=1)

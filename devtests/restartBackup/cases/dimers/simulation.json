@@ -746,6 +746,18 @@
     "outputFormat": "lammpstrj",
     "pbc": false
    }
+  },
+  "trajDCD": {
+   "type": [
+    "WriteStep",
+    "WriteStep"
+   ],
+   "parameters": {
+    "intervalStep": 100,
+    "outputFilePath": "traj",
+    "outputFormat": "dcd",
+    "pbc": false
+   }
   }
  }
 }

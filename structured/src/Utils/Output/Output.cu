@@ -559,6 +559,10 @@ namespace Output{
                 out);
     }
 
+    long long PrepareDCDtoContinue(const std::string& filePath,int N){
+        return dcd::prepareDCDtoContinue(filePath,N);
+    }
+
     void WriteDCD(std::shared_ptr<ParticleGroup> pg,
             Box box,
             int frame,int step,

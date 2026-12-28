@@ -44,7 +44,7 @@ class WriteStep: public SimulationStepBase{
 
         std::ofstream outputFile;
 
-        int frame;
+        int frame = 0;
 
         Box getBox(){
             Box box = gd->getEnsemble()->getBox();
@@ -101,21 +101,35 @@ class WriteStep: public SimulationStepBase{
                         if(outputFormat ==
                            std::string("dcd")){
 
-                            if(!append){
-                                std::ofstream outPSF(outputFilePath + ".psf");
+                            std::string psfFilePath = outputFilePath + ".psf";
+                            outputFilePath = outputFilePath + "." + outputFormat;
 
+                            //With append, or if restarting from a backup, the previous file is continued
+                            long long previousFrames = -1;
+                            if((append or this->sys->getRestartedFromBackup()) and std::ifstream(outputFilePath).good()){
+                                previousFrames = Output::PrepareDCDtoContinue(outputFilePath,pg->getNumberParticles());
+                            }
+
+                            if(previousFrames >= 0){
+                                //DCD frames do not store the step: after a restart, the frames written
+                                //between the backup and the interruption are repeated
+                                System::log<System::WARNING>("[WriteStep] (%s) Continuing %s after its %lld frames, from step %llu",
+                                                             name.c_str(),outputFilePath.c_str(),
+                                                             previousFrames,this->gd->getFundamental()->getCurrentStep());
+
+                                //Not std::ios::app: WriteDCD goes back to update the number of frames in the header
+                                outputFile.open(outputFilePath,std::ios::binary | std::ios::in | std::ios::out);
+                                outputFile.seekp(0,std::ios::end);
+                                frame = previousFrames;
+                            } else {
+                                std::ofstream outPSF(psfFilePath);
                                 psf::WritePSF(pg,outPSF);
 
-                                outputFilePath = outputFilePath + "." + outputFormat;
                                 outputFile.open(outputFilePath,std::ios::binary);
-
                                 Output::WriteDCDheader(pg,
                                                        frame,
                                                        this->intervalStep,
                                                        outputFile);
-                            } else {
-                                outputFilePath = outputFilePath + "." + outputFormat;
-                                outputFile.open(outputFilePath,std::ios::binary | std::ios_base::app);
                             }
                         } else {
                             outputFilePath = outputFilePath + "." + outputFormat;

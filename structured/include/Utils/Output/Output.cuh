@@ -72,6 +72,8 @@ void WriteDCDheader(std::shared_ptr<ParticleGroup> pg,
                     int interval,
                     std::ofstream& out);
 
+long long PrepareDCDtoContinue(const std::string& filePath,int N);
+
 void WriteDCD(std::shared_ptr<ParticleGroup> pg,
               Box box,
               int frame,int step,

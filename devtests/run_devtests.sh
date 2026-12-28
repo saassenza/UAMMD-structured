@@ -40,10 +40,11 @@ for t in "${TESTS[@]}"; do
   echo "== test $t" >> "$SUMMARY"
   for c in "$t"/cases/*/; do
     c=${c%/}; name=$(basename "$c")
-    rm -rf "$c"/*.dat "$c"/*.lammpstrj "$c"/backup*.json "$c"/first "$c"/*.log "$c"/exit_code        # outputs of a previous run (measures append)
+    rm -rf "$c"/*.dat "$c"/*.lammpstrj "$c"/*.dcd "$c"/*.psf "$c"/backup*.json "$c"/first "$c"/*.log "$c"/exit_code        # outputs of a previous run (measures append)
     ( cd "$c" && "$UAMMD" simulation.json > run.log 2>&1; echo $? > exit_code )
     if [ -f "$c/restart" ] && [ "$(cat "$c/exit_code")" = 0 ]; then       # second run, from the backup file named in "restart"
-      mkdir "$c/first"; cp "$c"/*.lammpstrj "$c"/run.log "$c/first/"
+      mkdir "$c/first"; for f in "$c"/*.lammpstrj "$c"/*.dcd "$c"/run.log; do [ -f "$f" ] && cp "$f" "$c/first/"; done
+      [ -f "$c/before_restart.sh" ] && ( cd "$c" && bash before_restart.sh )
       ( cd "$c" && "$UAMMD" "$(cat restart)" > run.log 2>&1; echo $? > exit_code )
     fi
     code=$(cat "$c/exit_code")

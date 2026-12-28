@@ -7,7 +7,7 @@ Each test is a folder `<test>/` with:
 - `cases/<case>/simulation.json`: inputs (committed, so running needs only bash and the program);
 - `cases/<case>/expect_error` (optional): the case must FAIL, with this text in its log;
 - `cases/<case>/restart` (optional): name of a backup file; after the first run (outputs kept in
-  `first/`) the program is run again from that backup;
+  `first/`) the program is run again from that backup, after `before_restart.sh` if there is one;
 - `generate.py` (optional): regenerates `cases/` (`python3 generate.py`);
 - `check.py` (optional): compares the outputs with reference values (exit code 0 = pass).
 
@@ -35,4 +35,5 @@ then the output of each `check.py`. If the node has no `python3`, copy the folde
   `Tests/AFMConicTip`). Energies and forces compared with the closest point of the tip found numerically.
 - `restartBackup`: harmonic dimers relaxing without noise, 2000 steps, restarted from the backup of
   step 1000. The trajectory must be continued (not overwritten), from the right step, and follow the
-  exact solution. Frames written after the backup are repeated in the file by the restarted run.
+  exact solution, in both formats (lammpstrj and DCD). In `dimers_cut` the last DCD frame is cut before
+  the restart, as when a job is killed: only that frame may be lost. Frames written after the backup are repeated in the file by the restarted run.

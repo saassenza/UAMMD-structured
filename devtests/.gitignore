@@ -1,6 +1,8 @@
 # outputs of run_devtests.sh
 */cases/*/*.dat
 */cases/*/*.lammpstrj
+*/cases/*/*.dcd
+*/cases/*/*.psf
 */cases/*/backup*.json
 */cases/*/first/
 */cases/*/run.log
