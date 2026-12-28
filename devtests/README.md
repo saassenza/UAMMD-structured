@@ -6,6 +6,8 @@ Quick GPU tests for changes made on the `develop` branch, run on the cluster bef
 Each test is a folder `<test>/` with:
 - `cases/<case>/simulation.json`: inputs (committed, so running needs only bash and the program);
 - `cases/<case>/expect_error` (optional): the case must FAIL, with this text in its log;
+- `cases/<case>/restart` (optional): name of a backup file; after the first run (outputs kept in
+  `first/`) the program is run again from that backup;
 - `generate.py` (optional): regenerates `cases/` (`python3 generate.py`);
 - `check.py` (optional): compares the outputs with reference values (exit code 0 = pass).
 
@@ -29,3 +31,8 @@ then the output of each `check.py`. If the node has no `python3`, copy the folde
   LennardJonesType1 and DebyeHuckel compared with the formulas, with scaled and fixed cutoffs (the
   fixed cases are also checked to differ from the scaled result); invalid inputs (both parameters,
   neither, negative cutoff) must stop with a clear error.
+- `AFMConicTip`: `SphericallyBluntedConicTip`, three tips in one batch (inputs from upstream's
+  `Tests/AFMConicTip`). Energies and forces compared with the closest point of the tip found numerically.
+- `restartBackup`: harmonic dimers relaxing without noise, 2000 steps, restarted from the backup of
+  step 1000. The trajectory must be continued (not overwritten), from the right step, and follow the
+  exact solution. Frames written after the backup are repeated in the file by the restarted run.

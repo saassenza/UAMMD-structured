@@ -6,7 +6,8 @@
 #     sbatch -w node-28 run_devtests.sh fixedCutOff                              # only some tests
 # Program: $UAMMD (default: the development install), e.g. UAMMD=$HOME/sw/uammd-structured/bin/UAMMDlauncher sbatch ...
 # A case passes if it runs (exit 0), or, if the case has a file "expect_error", if it fails and its
-# log contains the text of that file. Then each test's check.py (if any) compares the outputs.
+# log contains the text of that file. A case with a file "restart" is then run again from the backup it names.
+# Then each test's check.py (if any) compares the outputs.
 #SBATCH --job-name=uammd_devtests
 #SBATCH --partition=spmth
 #SBATCH --nodes=1
@@ -20,7 +21,7 @@
 
 if [[ $0 == */slurm_script ]]; then cd "$SLURM_SUBMIT_DIR"; else cd "$(dirname "$0")"; fi
 USESCRATCH_EXCLUDE=('/stdout_*.log' '/stderr_*.log' '/summary_*.txt')
-[ -f /usr/local/bin/usescratch ] && source /usr/local/bin/usescratch   # mandatory on Rocinante
+[[ $0 == */slurm_script && -f /usr/local/bin/usescratch ]] && source /usr/local/bin/usescratch   # mandatory on Rocinante
 
 UAMMD=${UAMMD:-$HOME/sw/uammd-structured-dev/bin/UAMMDlauncher}
 SUMMARY=summary_${SLURM_JOB_ID:-local}.txt
@@ -39,8 +40,12 @@ for t in "${TESTS[@]}"; do
   echo "== test $t" >> "$SUMMARY"
   for c in "$t"/cases/*/; do
     c=${c%/}; name=$(basename "$c")
-    rm -f "$c"/pot.dat "$c"/*.dat "$c"/run.log "$c"/exit_code        # outputs of a previous run (measures append)
+    rm -rf "$c"/*.dat "$c"/*.lammpstrj "$c"/backup*.json "$c"/first "$c"/*.log "$c"/exit_code        # outputs of a previous run (measures append)
     ( cd "$c" && "$UAMMD" simulation.json > run.log 2>&1; echo $? > exit_code )
+    if [ -f "$c/restart" ] && [ "$(cat "$c/exit_code")" = 0 ]; then       # second run, from the backup file named in "restart"
+      mkdir "$c/first"; cp "$c"/*.lammpstrj "$c"/run.log "$c/first/"
+      ( cd "$c" && "$UAMMD" "$(cat restart)" > run.log 2>&1; echo $? > exit_code )
+    fi
     code=$(cat "$c/exit_code")
     if [ -f "$c/expect_error" ]; then
       expected=$(head -1 "$c/expect_error")
