@@ -1,6 +1,5 @@
-import copy
+from ..utils.tables import copyTree
 
-from deepdiff import DeepDiff
 
 import logging
 
@@ -86,7 +85,7 @@ def appendPatchyParticlesStructure(topologyKey,
     elif not structureInPatchesSim and structureInPatchesSim2app:
         if topologyKey not in patchesSim:
             patchesSim[topologyKey] = {}
-        patchesSim[topologyKey][structureKey] = copy.deepcopy(patchesSim2app[topologyKey][structureKey])
+        patchesSim[topologyKey][structureKey] = copyTree(patchesSim2app[topologyKey][structureKey])
 
         #Data merging
         for dataIndex in range(len(patchesSim[topologyKey][structureKey]["data"])):
@@ -239,7 +238,7 @@ def appendPatchyParticles(topologyKey,
             sim[topologyKey][forceFieldKey][patchyParticlesInSimName] = {}
 
             sim[topologyKey][forceFieldKey][patchyParticlesInSimName]["type"] = \
-            copy.deepcopy(sim2app[topologyKey][forceFieldKey][patchyParticlesInSimName]["type"])
+            copyTree(sim2app[topologyKey][forceFieldKey][patchyParticlesInSimName]["type"])
 
             patchyParticlesInSim = True # This ensures that the last case is executed
 

@@ -1,4 +1,4 @@
-import copy
+from ..tables import copyTree
 import logging
 
 from deepdiff import DeepDiff
@@ -27,7 +27,7 @@ def updateComponentSetGroupsLists(mode,componentSet,idOffset,modeOffset,availGro
 
     logger = logging.getLogger("pyUAMMD")
 
-    updatedComponentSet = copy.deepcopy(componentSet)
+    updatedComponentSet = copyTree(componentSet)
 
     groupsLists = getGroupsListEntriesFromComponentSet(updatedComponentSet)
 
@@ -110,19 +110,21 @@ def appendGroups(mode,componentRefSet,component2AppendSet,idOffset,modeOffset,av
     groupsListsRef     = getGroupsListEntriesFromComponentSet(componentRefSet)
     groupsLists2Append = getGroupsListEntriesFromComponentSet(component2AppendSet)
 
+    groups2Append = {name:component2AppendSet[name] for name in groupsLists2Append}
+
     #If not, doing nothing
     if len(groupsListsRef) == 0:
         if len(groupsLists2Append) == 0:
             return
         else:
-            updatedComponent2AppendSet = updateComponentSetGroupsLists(mode,component2AppendSet,idOffset,modeOffset,availGroupTypes)
+            updatedComponent2AppendSet = updateComponentSetGroupsLists(mode,groups2Append,idOffset,modeOffset,availGroupTypes)
             for name in groupsLists2Append:
-                componentRefSet[name] = copy.deepcopy(updatedComponent2AppendSet[name])
+                componentRefSet[name] = copyTree(updatedComponent2AppendSet[name])
     else:
         if len(groupsLists2Append) == 0:
             return
         else:
-            updatedComponent2AppendSet = updateComponentSetGroupsLists(mode,component2AppendSet,idOffset,modeOffset,availGroupTypes)
+            updatedComponent2AppendSet = updateComponentSetGroupsLists(mode,groups2Append,idOffset,modeOffset,availGroupTypes)
 
             for name in groupsLists2Append:
                 if name in groupsListsRef:
@@ -178,4 +180,4 @@ def appendGroups(mode,componentRefSet,component2AppendSet,idOffset,modeOffset,av
                             componentRefSet[name]["data"].append(g[0])
                 else:
                     for name in groupsLists2Append:
-                        componentRefSet[name] = copy.deepcopy(updatedComponent2AppendSet[name])
+                        componentRefSet[name] = copyTree(updatedComponent2AppendSet[name])

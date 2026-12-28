@@ -5,6 +5,8 @@ import itertools
 
 from tqdm import tqdm
 
+from ..tables import copyTree
+
 def mergeSimulationsSet(simulationsSet,
                         independentSimulationSteps=True,
                         additionalIgnoredSimulationStepTypes=[]):
@@ -84,7 +86,8 @@ def mergeSimulationsSet(simulationsSet,
     aggregatedSimulation = None
     for sim in tqdm(simulationsSet,desc="Merging simulations set"):
         if aggregatedSimulation is None:
-            aggregatedSimulation = copy.deepcopy(sim)
+            aggregatedSimulation     = copy.copy(sim)
+            aggregatedSimulation.sim = copyTree(sim.sim)
         else:
             aggregatedSimulation.append(sim,mode="batchId")
 

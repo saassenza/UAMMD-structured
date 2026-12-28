@@ -3,14 +3,13 @@ import uuid
 
 from typing import final
 
-import copy
+from .utils.tables import copyTree
 import itertools
 
 import json
 
 import logging
 
-from deepdiff import DeepDiff
 
 from .utils.common import getDataEntryLabelIndex
 
@@ -74,7 +73,7 @@ class simulation:
         ########################
 
         if simulationJSON is not None:
-            self.sim = copy.deepcopy(simulationJSON)
+            self.sim = copyTree(simulationJSON)
         else:
             self.sim = {}
 

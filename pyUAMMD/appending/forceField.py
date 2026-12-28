@@ -1,13 +1,11 @@
-import copy
-
-from deepdiff import DeepDiff
+from ..utils.tables import copyTree, areEqual, compareTables
 
 import logging
 
 from ..utils.update.groups import updateComponentSetGroupsLists
 from ..utils.update.groups import appendGroups
 
-from ..utils.update.ids import updateComponentSetIds
+from ..utils.update.ids import updateComponentSetIds, areIdsNew
 
 def appendForceField(topologyKey,
                      structureKey,
@@ -105,7 +103,7 @@ def appendForceField(topologyKey,
                                                                                                 idOffset,modeOffset,availGroupTypes),
                                                                   idOffset,id_labels,id_list_labels)
         else:
-            sim[topologyKey][forceFieldKey] = copy.deepcopy(sim2app[topologyKey][forceFieldKey])
+            sim[topologyKey][forceFieldKey] = copyTree(sim2app[topologyKey][forceFieldKey])
 
     # 3) forceField in sim and forceField NOT in sim2app
     elif forceFieldInSim and not forceFieldInSim2app:
@@ -120,7 +118,7 @@ def appendForceField(topologyKey,
             updatedForceField2app = updateComponentSetIds(mode,sim2app[topologyKey][forceFieldKey],idOffset,id_labels,id_list_labels)
             appendGroups(mode,sim[topologyKey][forceFieldKey],updatedForceField2app,idOffset,modeOffset,availGroupTypes)
         else:
-            updatedForceField2app = copy.deepcopy(sim2app[topologyKey][forceFieldKey])
+            updatedForceField2app = copyTree(sim2app[topologyKey][forceFieldKey])
             appendGroups(mode,sim[topologyKey][forceFieldKey],updatedForceField2app,0,0,availGroupTypes)
 
         forceFieldSim     = [k for k in sim[topologyKey][forceFieldKey].keys() if sim[topologyKey][forceFieldKey][k]["type"] != ["Groups","GroupsList"]]
@@ -128,13 +126,12 @@ def appendForceField(topologyKey,
 
         for ff2app in forceFieldSim2app:
             if ff2app not in forceFieldSim:
-                sim[topologyKey][forceFieldKey][ff2app] = copy.deepcopy(updatedForceField2app[ff2app])
+                sim[topologyKey][forceFieldKey][ff2app] = copyTree(updatedForceField2app[ff2app])
             else:
 
-                equalParam = not DeepDiff(sim[topologyKey][forceFieldKey][ff2app],
-                                          updatedForceField2app[ff2app],
-                                          ignore_order=True,report_repetition=True,
-                                          exclude_paths=["root['data']","root['labels']"]) #Note data is excluded from comparison
+                equalParam = areEqual(sim[topologyKey][forceFieldKey][ff2app],
+                                      updatedForceField2app[ff2app],
+                                      exclude=["data","labels"]) #Note data is excluded from comparison
 
                 if equalParam:
 
@@ -164,36 +161,18 @@ def appendForceField(topologyKey,
                         isIdDependent = isBatchIdDependent
 
                     #Check equal data
-                    if isIdDependent and (mode == "batchId"):
-                        #We assume data have changed, to force that equalData = False, this avoids the need to check if the data is equal
-                        valChanged = True
-                    else:
-                        #equalData = not DeepDiff(dataSim,dataSim2app,ignore_order=True,report_repetition=True)
-                        ddiff = DeepDiff(dataSim,dataSim2app,ignore_order=True,report_repetition=True)
-
-                        valChanged = ("values_changed" in ddiff.keys())
-
-                    if valChanged:
+                    if isIdDependent and (mode == "batchId" or
+                                          areIdsNew(updatedForceField2app[ff2app],idOffset,id_labels)):
+                        #The rows refer to particles which are not in sim, there is no need to compare them
                         equalData = False
                     else:
-                        #Data can not be equal but dataSim2app can be a subset of dataSim or viceversa
-                        added   = ddiff.get("iterable_item_added",[])
-                        removed = ddiff.get("iterable_item_removed",[])
+                        comparison = compareTables(dataSim,dataSim2app)
 
-                        nAdded   = len(added)
-                        nRemoved = len(removed)
-
-                        if nAdded == 0 and nRemoved == 0:
-                            equalData = True
-                        if nAdded > 0 and nRemoved == 0:
+                        if comparison == "newIsLarger":
                             #dataSim is a subset of dataSim2app, update dataSim
-                            sim[topologyKey][forceFieldKey][ff2app]["data"] = copy.deepcopy(dataSim2app)
-                            equalData = True
-                        if nAdded == 0 and nRemoved > 0:
-                            #dataSim2app is a subset of dataSim, do nothing
-                            equalData = True
-                        if nAdded > 0 and nRemoved > 0:
-                            equalData = False
+                            sim[topologyKey][forceFieldKey][ff2app]["data"] = copyTree(dataSim2app)
+
+                        equalData = (comparison != "different")
 
                     if equalData:
                         pass

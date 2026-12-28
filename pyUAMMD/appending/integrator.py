@@ -1,8 +1,6 @@
-import copy
+from ..utils.tables import copyTree, areEqual
 
 import logging
-
-from deepdiff import DeepDiff
 
 from ..utils.update.groups import updateComponentSetGroupsLists
 from ..utils.update.groups import appendGroups
@@ -91,12 +89,11 @@ def appendIntegrator(topologyKey,
 
         for inte2app in integratorsSim2app:
             if inte2app not in integratorsSim:
-                sim[integratorKey][inte2app] = copy.deepcopy(sim2app[integratorKey][inte2app])
+                sim[integratorKey][inte2app] = copyTree(sim2app[integratorKey][inte2app])
             else:
                 #If are equal do nothing. Else raise error
-                equal = not DeepDiff(sim[integratorKey][inte2app],
-                                     sim2app[integratorKey][inte2app],
-                                     ignore_order=True,report_repetition=True)
+                equal = areEqual(sim[integratorKey][inte2app],
+                                 sim2app[integratorKey][inte2app])
                 if not equal:
                     logger.error("Cannot merge integrator with different parameters")
                     raise Exception("Cannot merge integrator with different parameters")

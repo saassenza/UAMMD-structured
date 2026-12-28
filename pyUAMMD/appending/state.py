@@ -1,4 +1,4 @@
-import copy
+from ..utils.tables import copyTree
 
 import logging
 
@@ -44,7 +44,7 @@ def appendState(topologyKey,
         pass
     # 2) state NOT in sim and state in sim2app
     elif not stateInSim and stateInSim2app:
-        sim[stateKey] = copy.deepcopy(sim2app[stateKey])
+        sim[stateKey] = copyTree(sim2app[stateKey])
     # 3) state in sim and state NOT in sim2app
     elif stateInSim and not stateInSim2app:
         #Do nothing

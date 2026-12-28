@@ -1,8 +1,6 @@
-import copy
+from ..utils.tables import copyTree, areEqual
 
 import logging
-
-from deepdiff import DeepDiff
 
 def appendSystem(systemKey,sim,sim2app,mode):
 
@@ -37,7 +35,7 @@ def appendSystem(systemKey,sim,sim2app,mode):
         pass
     # 2) system NOT in sim and system in sim2app
     elif not systemInSim and systemInSim2app:
-        sim[systemKey] = copy.deepcopy(sim2app[systemKey])
+        sim[systemKey] = copyTree(sim2app[systemKey])
     # 3) system in sim and system NOT in sim2app
     elif systemInSim and not systemInSim2app:
         #Do nothing
@@ -102,7 +100,7 @@ def appendSystem(systemKey,sim,sim2app,mode):
             pass
         # 2) info NOT in sim and info in sim2app
         elif not infoInSim and infoInSim2app:
-            sim[systemKey][infoInSim2appKey] = copy.deepcopy(sim2app[systemKey][infoInSim2appKey])
+            sim[systemKey][infoInSim2appKey] = copyTree(sim2app[systemKey][infoInSim2appKey])
         # 3) info in sim and info NOT in sim2app
         elif infoInSim and not infoInSim2app:
             #Do nothing
@@ -162,7 +160,7 @@ def appendSystem(systemKey,sim,sim2app,mode):
             pass
         # 2) backup NOT in sim and backup in sim2app
         elif not backupInSim and backupInSim2app:
-            sim[systemKey][backupInSim2appKey] = copy.deepcopy(sim2app[systemKey][backupInSim2appKey])
+            sim[systemKey][backupInSim2appKey] = copyTree(sim2app[systemKey][backupInSim2appKey])
         # 3) backup in sim and backup NOT in sim2app
         elif backupInSim and not backupInSim2app:
             #Do nothing
@@ -170,9 +168,8 @@ def appendSystem(systemKey,sim,sim2app,mode):
         # 4) backup in sim and backup in sim2app
         elif backupInSim and backupInSim2app:
 
-            equal = not DeepDiff(sim[systemKey][backupInSimKey],
-                                 sim2app[systemKey][backupInSim2appKey],
-                                 ignore_order=True,report_repetition=True)
+            equal = areEqual(sim[systemKey][backupInSimKey],
+                             sim2app[systemKey][backupInSim2appKey])
 
             if not equal:
                 logger.error("Backup systems are different!")

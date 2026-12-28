@@ -2,7 +2,7 @@ import logging
 
 from ..common import getDataEntryLabelIndex
 
-import copy
+from ..tables import copyTree
 
 def updateDataEntryIds(entry,idOffset,id_labels,id_list_labels):
     """
@@ -40,6 +40,18 @@ def updateDataEntryIds(entry,idOffset,id_labels,id_list_labels):
             for n,_ in enumerate(d[i]):
                 d[i][n] += idOffset
 
+def areIdsNew(entry,idOffset,id_labels):
+    """
+    Check if every row of an entry, whose ids have been already updated, refers to some of the added particles
+    (id >= idOffset > 0) with some of the labels in id_labels. Such rows can not be in the reference simulation.
+    """
+    if idOffset <= 0:
+        return False
+
+    index = [i for i,l in enumerate(entry["labels"]) if l in id_labels]
+
+    return len(index) > 0 and all(any(d[i] >= idOffset for i in index) for d in entry["data"])
+
 def updateComponentSetIds(mode,componentSet,idOffset,id_labels,id_list_labels):
     """
     This function take a component set. It looks for all the entries that
@@ -51,7 +63,7 @@ def updateComponentSetIds(mode,componentSet,idOffset,id_labels,id_list_labels):
 
     logger = logging.getLogger("pyUAMMD")
 
-    updatedComponentSet = copy.deepcopy(componentSet)
+    updatedComponentSet = copyTree(componentSet)
 
     for dataEntry in updatedComponentSet.values():
         #If entry is not a data entry, updateDataEntryIds will do nothing

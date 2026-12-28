@@ -1,6 +1,4 @@
-import copy
-
-from deepdiff import DeepDiff
+from ..utils.tables import copyTree, areEqual
 
 import logging
 
@@ -89,7 +87,7 @@ def appendSimulationStep(topologyKey,
                                                                                              idOffset,modeOffset,availGroupTypes),
                                                                idOffset,id_labels,id_list_labels)
         else:
-            sim[simulationStepKey] = copy.deepcopy(sim2app[simulationStepKey])
+            sim[simulationStepKey] = copyTree(sim2app[simulationStepKey])
 
     # 3) simulationStep in sim and simulationStep NOT in sim2app
     elif simulationStepInSim and not simulationStepInSim2app:
@@ -104,7 +102,7 @@ def appendSimulationStep(topologyKey,
             updatedSimulationStep2app = updateComponentSetIds(mode,sim2app[simulationStepKey],idOffset,id_labels,id_list_labels)
             appendGroups(mode,sim[simulationStepKey],updatedSimulationStep2app,idOffset,modeOffset,availGroupTypes)
         else:
-            updatedSimulationStep2app = copy.deepcopy(sim2app[simulationStepKey])
+            updatedSimulationStep2app = copyTree(sim2app[simulationStepKey])
             appendGroups(mode,sim[simulationStepKey],updatedSimulationStep2app,0,0,availGroupTypes)
 
         simulationStepsSim     = [k for k in sim[simulationStepKey].keys() if sim[simulationStepKey][k]["type"] != ["Groups","GroupsList"]]
@@ -112,12 +110,11 @@ def appendSimulationStep(topologyKey,
 
         for simStep2app in simulationStepsSim2app:
             if simStep2app not in simulationStepsSim:
-                sim[simulationStepKey][simStep2app] = copy.deepcopy(updatedSimulationStep2app[simStep2app])
+                sim[simulationStepKey][simStep2app] = copyTree(updatedSimulationStep2app[simStep2app])
             else:
-                equalParam = not DeepDiff(sim[simulationStepKey][simStep2app],
-                                          updatedSimulationStep2app[simStep2app],
-                                          ignore_order=True,report_repetition=True,
-                                          exclude_paths=["root['data']"]) #Note data is excluded from comparison
+                equalParam = areEqual(sim[simulationStepKey][simStep2app],
+                                      updatedSimulationStep2app[simStep2app],
+                                      exclude=["data"]) #Note data is excluded from comparison
                 if equalParam:
 
                     if "data" not in sim[simulationStepKey][simStep2app] and "data" not in updatedSimulationStep2app[simStep2app]:
@@ -129,7 +126,7 @@ def appendSimulationStep(topologyKey,
                     if len(dataSim) != len(dataSim2app):
                         equalData = False
                     else:
-                        equalData = not DeepDiff(dataSim,dataSim2app,ignore_order=True,report_repetition=True)
+                        equalData = areEqual(dataSim,dataSim2app)
 
                     if equalData:
                         pass

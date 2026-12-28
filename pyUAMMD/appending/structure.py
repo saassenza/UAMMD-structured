@@ -1,4 +1,4 @@
-import copy
+from ..utils.tables import copyTree
 
 import logging
 
@@ -83,7 +83,7 @@ def appendStructure(topologyKey,
     elif not structureInSim and structureInSim2app:
         if topologyKey not in sim:
             sim[topologyKey] = {}
-        sim[topologyKey][structureKey] = copy.deepcopy(sim2app[topologyKey][structureKey])
+        sim[topologyKey][structureKey] = copyTree(sim2app[topologyKey][structureKey])
 
         idOffset   = 0
         modeOffset = 0

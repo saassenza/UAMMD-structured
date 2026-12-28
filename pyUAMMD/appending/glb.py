@@ -1,4 +1,4 @@
-import copy
+from ..utils.tables import copyTree
 import logging
 
 from deepdiff import DeepDiff
@@ -46,7 +46,7 @@ def appendGlobal(globalKey,sim,sim2app,mode):
         pass
     # 2) global NOT in sim and global in sim2app
     elif not globalInSim and globalInSim2app:
-        sim[globalKey] = copy.deepcopy(sim2app[globalKey])
+        sim[globalKey] = copyTree(sim2app[globalKey])
     # 3) global in sim and global NOT in sim2app
     elif globalInSim and not globalInSim2app:
         #Do nothing
@@ -76,7 +76,7 @@ def appendGlobal(globalKey,sim,sim2app,mode):
             pass
         # 2) units NOT in sim and units in sim2app
         elif not unitsInSim and unitsInSim2app:
-            sim[globalKey]["units"] = copy.deepcopy(sim2app[globalKey]["units"])
+            sim[globalKey]["units"] = copyTree(sim2app[globalKey]["units"])
         # 3) units in sim and units NOT in sim2app
         elif unitsInSim and not unitsInSim2app:
             #Do nothing
@@ -100,7 +100,7 @@ def appendGlobal(globalKey,sim,sim2app,mode):
             pass
         # 2) types NOT in sim and types in sim2app
         elif not typesInSim and typesInSim2app:
-            sim[globalKey]["types"] = copy.deepcopy(sim2app[globalKey]["types"])
+            sim[globalKey]["types"] = copyTree(sim2app[globalKey]["types"])
         # 3) types in sim and types NOT in sim2app
         elif typesInSim and not typesInSim2app:
             #Do nothing
@@ -130,7 +130,7 @@ def appendGlobal(globalKey,sim,sim2app,mode):
             pass
         # 2) fundamentals NOT in sim and fundamentals in sim2app
         elif not fundamentalsInSim and fundamentalsInSim2app:
-            sim[globalKey]["fundamentals"] = copy.deepcopy(sim2app[globalKey]["fundamentals"])
+            sim[globalKey]["fundamentals"] = copyTree(sim2app[globalKey]["fundamentals"])
         # 3) fundamentals in sim and fundamentals NOT in sim2app
         elif fundamentalsInSim and not fundamentalsInSim2app:
             #Do nothing
@@ -155,7 +155,7 @@ def appendGlobal(globalKey,sim,sim2app,mode):
             pass
         # 2) ensemble NOT in sim and ensemble in sim2app
         elif not ensembleInSim and ensembleInSim2app:
-            sim[globalKey]["ensemble"] = copy.deepcopy(sim2app[globalKey]["ensemble"])
+            sim[globalKey]["ensemble"] = copyTree(sim2app[globalKey]["ensemble"])
         # 3) ensemble in sim and ensemble NOT in sim2app
         elif ensembleInSim and not ensembleInSim2app:
             #Do nothing
