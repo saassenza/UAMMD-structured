@@ -5,6 +5,8 @@ import logging
 from ..utils.update.groups import updateComponentSetGroupsLists
 from ..utils.update.groups import appendGroups
 
+from ..utils.update.batch import appendTypeTableBatch, getNumberOfBatches
+
 from ..utils.update.ids import updateComponentSetIds, areIdsNew
 
 def appendForceField(topologyKey,
@@ -160,6 +162,32 @@ def appendForceField(topologyKey,
                     else:
                         isIdDependent = isBatchIdDependent
 
+                    isSimTypeDependent     = False
+                    isSim2appTypeDependent = False
+                    for label in sim[topologyKey][forceFieldKey][ff2app]["labels"]:
+                        if label in type_labels:
+                            isSimTypeDependent = True
+                            break
+                    for label in updatedForceField2app[ff2app]["labels"]:
+                        if label in type_labels:
+                            isSim2appTypeDependent = True
+                            break
+
+                    if isSimTypeDependent != isSim2appTypeDependent:
+                        logger.error("Force field entry \"{}\" is type dependent in one of the simulations but not in the other".format(ff2app))
+                        raise Exception("ForceField entry is type dependent in one of the simulations but not in the other")
+                    else:
+                        isTypeDependent = isSimTypeDependent
+
+                    #Type-dependent parameters may be different for each batch
+                    if mode == "batchId" and isTypeDependent and not isIdDependent:
+                        nBatches2app = getNumberOfBatches(sim2app,topologyKey,structureKey) if structureInSim2app else 0
+                        appendTypeTableBatch(ff2app,
+                                             sim[topologyKey][forceFieldKey][ff2app],
+                                             updatedForceField2app[ff2app],
+                                             modeOffset,nBatches2app,type_labels)
+                        continue
+
                     #Check equal data
                     if isIdDependent and (mode == "batchId" or
                                           areIdsNew(updatedForceField2app[ff2app],idOffset,id_labels)):
@@ -174,68 +202,8 @@ def appendForceField(topologyKey,
 
                         equalData = (comparison != "different")
 
-                    if equalData:
-                        pass
-                    else:
-
-                        isSimTypeDependent     = False
-                        isSim2appTypeDependent = False
-                        for label in sim[topologyKey][forceFieldKey][ff2app]["labels"]:
-                            if label in type_labels:
-                                isSimTypeDependent = True
-                                break
-                        for label in updatedForceField2app[ff2app]["labels"]:
-                            if label in type_labels:
-                                isSim2appTypeDependent = True
-                                break
-
-                        if isSimTypeDependent != isSim2appTypeDependent:
-                            logger.error("Force field entry \"{}\" is type dependent in one of the simulations but not in the other".format(ff2app))
-                            raise Exception("ForceField entry is type dependent in one of the simulations but not in the other")
-                        else:
-                            isTypeDependent = isSimTypeDependent
-
-                        if isIdDependent or not isTypeDependent or (mode == "modelId"):
-                            sim[topologyKey][forceFieldKey][ff2app]["data"].extend(updatedForceField2app[ff2app]["data"])
-                        else:
-                            if(mode == "batchId"):
-
-                                isBatchIdPresentSim     = ("batchId" in sim[topologyKey][forceFieldKey][ff2app]["labels"])
-                                isBatchIdPresentSim2app = ("batchId" in updatedForceField2app[ff2app]["labels"])
-
-                                if not isBatchIdPresentSim and not isBatchIdPresentSim2app:
-                                    sim[topologyKey][forceFieldKey][ff2app]["labels"].append("batchId")
-                                    updatedForceField2app[ff2app]["labels"].append("batchId")
-
-                                    for i in range(len(sim[topologyKey][forceFieldKey][ff2app]["data"])):
-                                        sim[topologyKey][forceFieldKey][ff2app]["data"][i].append(0)
-                                    for i in range(len(updatedForceField2app[ff2app]["data"])):
-                                        updatedForceField2app[ff2app]["data"][i].append(1)
-
-                                    sim[topologyKey][forceFieldKey][ff2app]["data"].extend(updatedForceField2app[ff2app]["data"])
-
-                                elif isBatchIdPresentSim and not isBatchIdPresentSim2app:
-                                    updatedForceField2app[ff2app]["labels"].append("batchId")
-
-                                    for i in range(len(updatedForceField2app[ff2app]["data"])):
-                                        updatedForceField2app[ff2app]["data"][i].append(modeOffset)
-
-                                    sim[topologyKey][forceFieldKey][ff2app]["data"].extend(updatedForceField2app[ff2app]["data"])
-
-                                elif not isBatchIdPresentSim and isBatchIdPresentSim2app:
-                                    logger.error("BatchId not present in reference simulation, but present in simulation to append.\
-                                                 Force field entry: \"{}\"".format(ff2app))
-                                    raise Exception("BatchId not present in reference simulation, but present in simulation to append")
-                                else:
-                                    #Both are present
-                                    logger.error("BatchId present in both simulations. Force field entry: \"{}\"".format(ff2app))
-                                    raise Exception("BatchId present in both simulations")
-
-
-                            else:
-                                logger.error(f"This should not happen, please report it to the developers. \
-                                             isIdDependent: {isIdDependent}, isTypeDependent: {isTypeDependent}, mode: {mode}")
-                                raise Exception("This should not happen, please report it to the developers")
+                    if not equalData:
+                        sim[topologyKey][forceFieldKey][ff2app]["data"].extend(updatedForceField2app[ff2app]["data"])
 
                 else:
                     logger.error("Only force field entries which differ in data can be appended. Force field entry: \"{}\"".format(ff2app))
