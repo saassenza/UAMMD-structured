@@ -1,6 +1,9 @@
 import os
 import logging
 
+#Name of the fork, checked by the VLMP of the same fork (not for upstream)
+__fork__ = "saassenza"
+
 class CustomFormatter(logging.Formatter):
 
     white = "\x1b[37;20m"

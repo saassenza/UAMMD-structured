@@ -7,7 +7,7 @@ include = ["pyUAMMD*"]
 
 [project]
 name="pyUAMMD"
-version="1.2.1"
+version="1.2.1+saassenza"
 authors = [
     {name = "Pablo Ibáñez-Freire", email = "p.ibanez.fre@gmail.com"},
 ]
