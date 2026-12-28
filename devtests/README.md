@@ -39,3 +39,6 @@ then the output of each `check.py`. If the node has no `python3`, copy the folde
   the restart, as when a job is killed: only that frame may be lost. Frames written after the backup are repeated in the file by the restarted run.
 - `batchTables`: merging in a set simulations with different type-dependent tables (pyUAMMD). No GPU and no
   cluster needed, `run_devtests.sh` skips it: run `python batchTables/test.py` with pyUAMMD installed.
+- `smallBox`: random charges in boxes with 0, 1, 2, 3 and mixed numbers of cells of the neighbour list per
+  dimension. Energies and forces compared with the sum over all pairs (before the fix, with 2 cells
+  pairs were counted up to 8 times, and with 0 cells the program stopped); a box smaller than twice the cutoff must give a warning.

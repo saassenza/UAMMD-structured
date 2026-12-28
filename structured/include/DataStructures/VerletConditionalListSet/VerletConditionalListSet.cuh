@@ -147,6 +147,7 @@ namespace structured{
 
             int maxNeighboursPerParticle=0;
             bool forceNextRebuild=true;
+            bool boxSizeChecked=false;
 
         public:
 
@@ -260,6 +261,37 @@ namespace structured{
                     }
                 }
 
+            }
+
+            Grid createGrid(){
+
+                Grid grid(box, cutOffVerlet);
+                int3 cellDim = grid.cellDim;
+
+                //The cell list visits the cells -1,0,+1 in each dimension. With two cells, -1 and +1 are the same
+                //one and its pairs would be counted twice. With zero cells (box smaller than cutOffVerlet) there
+                //is no valid grid. A single cell is visited once, so it is always right.
+                if(cellDim.x < 3) cellDim.x = 1;
+                if(cellDim.y < 3) cellDim.y = 1;
+                if(cellDim.z < 3) cellDim.z = 1;
+
+                if(not boxSizeChecked){
+                    boxSizeChecked = true;
+
+                    const real3 L = box.boxSize;
+                    if((box.isPeriodicX() and L.x < real(2.0)*cutOff) or
+                       (box.isPeriodicY() and L.y < real(2.0)*cutOff) or
+                       (box.isPeriodicZ() and L.z < real(2.0)*cutOff and L.z != real(0.0))){
+                        System::log<System::WARNING>("[VerletConditionalListSet] (%s) The box (%f %f %f) is smaller than twice the cut-off (%f). "
+                                                     "Each particle interacts only with the closest periodic image of the others.",
+                                                     name.c_str(),L.x,L.y,L.z,cutOff);
+                    }
+
+                    System::log<System::DEBUG>("[VerletConditionalListSet] (%s) Using %d %d %d cells",
+                                               name.c_str(),cellDim.x,cellDim.y,cellDim.z);
+                }
+
+                return Grid(box, cellDim);
             }
 
             void storeCurrentPosition(cudaStream_t st){
@@ -396,7 +428,7 @@ namespace structured{
                     auto posIter = pg->getPropertyIterator(pos);
 
                     //Update cellList
-                    Grid grid(box, cutOffVerlet);
+                    Grid grid = createGrid();
                     cl.update(posIter, N, grid, st);
 
                     fillNeighbourConditionalListSet(st);
@@ -456,6 +488,7 @@ namespace structured{
                 thresholdDistance = (cutOffVerlet-cutOff)/2.0;
 
                 forceNextRebuild = true;
+                boxSizeChecked   = false;
 
                 System::log<System::MESSAGE>("[VerletConditionalListSet] (%s) Cell list cut-off updated: %f, cut-off Verlet : %f",
                                              name.c_str(),
