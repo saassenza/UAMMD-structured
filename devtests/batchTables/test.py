@@ -84,5 +84,12 @@ a.append(b,mode="batchId"); e = a["topology"]["forceField"]["lj"]
 got = [lookup(e,n,"A","B")[0] if lookup(e,n,"A","B") else None for n in range(5)]
 report("merged simulations",[] if got == [1.0]*2+[2.0]*3 else [f"epsilon {got}"])
 
+##########################  4. SAME TYPE NAME, DIFFERENT PROPERTIES
+try:
+    mergeSimulationsSet([simulation("AB",1.0,0.0),simulation("AB",1.0,0.5)])
+    report("same type with different charge",["it must be refused"])
+except Exception as ex:
+    report("same type with different charge",[] if "Type \"A\"" in str(ex) and "charge: 0.0 and 0.5" in str(ex) else [str(ex)])
+
 print("ALL PASSED" if nFailed == 0 else f"{nFailed} FAILED")
 sys.exit(nFailed > 0)

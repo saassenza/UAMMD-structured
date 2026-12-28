@@ -118,9 +118,21 @@ def appendGlobal(globalKey,sim,sim2app,mode):
                 raise Exception("Types labels do not match")
 
             #Iterate over data in sim2app, if data is not in sim, add it
+            labels    = sim[globalKey]["types"]["labels"]
+            nameIndex = getDataEntryLabelIndex(sim[globalKey]["types"],"name")
+            typesSim  = {d[nameIndex]:d for d in sim[globalKey]["types"]["data"]}
             for d in sim2app[globalKey]["types"]["data"]:
-                if d not in sim[globalKey]["types"]["data"]:
-                    sim[globalKey]["types"]["data"].append(d)
+                name = d[nameIndex]
+                if name not in typesSim:
+                    typesSim[name] = copyTree(d)
+                    sim[globalKey]["types"]["data"].append(typesSim[name])
+                elif d != typesSim[name]:
+                    #UAMMD-structured has a single set of properties for each type name
+                    diff = ", ".join([f"{l}: {a} and {b}" for l,a,b in zip(labels,typesSim[name],d) if a != b])
+                    msg  = (f"Type \"{name}\" has different properties in the simulations to merge ({diff}). "
+                            "Use a different name for each one, or do not merge these simulations")
+                    logger.error(msg)
+                    raise Exception(msg)
 
         #Fundamentals
 

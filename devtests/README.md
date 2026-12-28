@@ -37,3 +37,5 @@ then the output of each `check.py`. If the node has no `python3`, copy the folde
   step 1000. The trajectory must be continued (not overwritten), from the right step, and follow the
   exact solution, in both formats (lammpstrj and DCD). In `dimers_cut` the last DCD frame is cut before
   the restart, as when a job is killed: only that frame may be lost. Frames written after the backup are repeated in the file by the restarted run.
+- `batchTables`: merging in a set simulations with different type-dependent tables (pyUAMMD). No GPU and no
+  cluster needed, `run_devtests.sh` skips it: run `python batchTables/test.py` with pyUAMMD installed.
